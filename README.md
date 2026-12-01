@@ -3,13 +3,18 @@
 Calcula **todas as possibilidades** da última rodada e mostra quem fica com as vagas em disputa
 (por exemplo, quem cai para a Série B), no estilo daquelas artes de "Quem vai pra Série B?".
 
-Só Node.js, sem dependências.
+![Quem vai pra Série B?](quem-cai.png)
 
 ```
-node ultima-rodada.js              # usa situacao.json
-node ultima-rodada.js outro.json   # usa outro arquivo
-node --test teste.js               # testes dos desempates
+node ultima-rodada.js                         # relatório em texto (usa situacao.json)
+node ultima-rodada.js outro.json              # usa outro arquivo
+node ultima-rodada.js --time Internacional    # só um time: quando ele cai e quando fica
+npm install && node imagem.js                 # gera a imagem quem-cai.png
+node --test teste.js                          # testes dos desempates
 ```
+
+O cálculo e o texto usam só Node.js. A imagem usa a biblioteca
+[@napi-rs/canvas](https://www.npmjs.com/package/@napi-rs/canvas) e as fontes Impact e Bahnschrift do Windows.
 
 ## Como funciona
 

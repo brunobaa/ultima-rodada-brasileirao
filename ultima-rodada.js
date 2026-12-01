@@ -89,7 +89,8 @@ function juntar(lista, conectivo) {
 
 // ---------- simulação ----------
 
-function simular(sit) {
+// classificar: transforma o resultado de um cenário na resposta da linha (padrão: o texto "X e Y").
+function simular(sit, classificar = textoResposta) {
   const golsMax = sit.golsMaximos ?? 6;   // testa placares de 0x0 até golsMax x golsMax
   const limite = sit.limiteSaldo ?? 5;    // diferenças de 5 ou mais ficam juntas ("por 5+")
   const nomes = new Set(sit.times.map(t => t.nome));
@@ -123,7 +124,7 @@ function simular(sit) {
       if (nomes.has(j.mandante) && nomes.has(j.visitante)) jogos.push({ ...j, placar: [gm, gv] });
     });
     const res = quemFica(ordenar([...tabela.values()], jogos), sit.vagas, sit.lado ?? 'baixo');
-    const resposta = textoResposta(res);
+    const resposta = classificar(res);
 
     const margens = escolha.map(([a, b]) => Math.max(-limite, Math.min(limite, a - b)));
 
@@ -222,23 +223,34 @@ function tabelaTexto(cabecalho, linhas) {
   return [fmt(cabecalho), larg.map(n => '-'.repeat(n)).join('-+-'), ...linhas.map(fmt)].join('\n');
 }
 
-function relatorio(sit) {
-  const { porMargem, limite, resumo } = simular(sit);
-  const linhas = agrupar(porMargem, sit.ultimaRodada.length);
+// Tipo do resultado (para colorir): quais de vitória / empate / derrota o conjunto tem.
+function tipo(margens) {
+  const v = [...margens].some(m => m > 0), e = margens.has(0), d = [...margens].some(m => m < 0);
+  if (v && e && d) return 'misto';
+  if (v && e) return 'naoPerde';
+  if (e && d) return 'naoVence';
+  if (v && d) return 'naoEmpata';
+  return v ? 'vence' : e ? 'empata' : 'perde';
+}
+
+// Calcula tudo e devolve os dados prontos para mostrar (em texto ou em imagem).
+function montar(sit, classificar) {
+  const { porMargem, limite, resumo } = simular(sit, classificar);
+  const agrupadas = agrupar(porMargem, sit.ultimaRodada.length);
 
   // resumo por time: com quais resultados dele está garantido, com quais cai de qualquer jeito
   const verbo = sit.lado === 'cima' ? ['fica fora com certeza', 'garante a vaga'] : ['escapa com certeza', 'cai com certeza'];
-  const linhasResumo = [...resumo].map(([nome, porSaldo]) => {
-    if (!porSaldo.size) return `  ${nome}: não joga na rodada`;
+  const resumoTimes = [...resumo].map(([nome, porSaldo]) => {
+    if (!porSaldo.size) return { nome, texto: 'não joga na rodada' };
     const nunca = [...porSaldo].filter(([, s]) => !s.pega).map(([m]) => m);
     const sempre = [...porSaldo].filter(([, s]) => !s.escapa).map(([m]) => m);
-    if (nunca.length === porSaldo.size) return `  ${nome}: ${verbo[0]}, com qualquer resultado`;
+    if (nunca.length === porSaldo.size) return { nome, texto: `${verbo[0]}, com qualquer resultado` };
     const partes = [];
     if (nunca.length) partes.push(`${verbo[0]} se ${rotulo(new Set(nunca), limite)}`);
     if (sempre.length) partes.push(`${verbo[1]} se ${rotulo(new Set(sempre), limite)}`);
     if (!partes.length) partes.push('depende dos outros jogos com qualquer resultado');
     else partes.push('nos outros casos, depende dos outros jogos');
-    return `  ${nome}: ${partes.join('; ')}`;
+    return { nome, texto: partes.join('; ') };
   });
 
   // colunas: um time da disputa por coluna, com o resultado do ponto de vista dele
@@ -247,45 +259,65 @@ function relatorio(sit) {
     const j = sit.ultimaRodada[k];
     const casa = j && j.mandante === t.nome;
     const adv = j ? (casa ? j.visitante : j.mandante) : null;
-    return { nome: t.nome, k, sinal: casa ? 1 : -1, titulo: j ? `${t.nome} (x ${adv}, ${casa ? 'casa' : 'fora'})` : t.nome };
+    return { nome: t.nome, adv, casa, k, sinal: casa ? 1 : -1, titulo: j ? `${t.nome} (x ${adv}, ${casa ? 'casa' : 'fora'})` : t.nome };
   });
-  const celula = (l, c) => c.k < 0 ? '-' : rotulo(new Set([...l.jogos[c.k]].map(m => m * c.sinal)), limite);
-  const peso = (l, c) => c.k < 0 ? 0 : Math.max(...[...l.jogos[c.k]].map(m => m * c.sinal));
-  linhas.sort((x, y) => {
+  const doTime = (l, c) => new Set([...l.jogos[c.k]].map(m => m * c.sinal));
+  const peso = (l, c) => c.k < 0 ? 0 : Math.max(...doTime(l, c));
+  agrupadas.sort((x, y) => {
     for (const c of colunas) { const d = peso(y, c) - peso(x, c); if (d) return d; }
     return 0;
   });
 
-  const quem = sit.lado === 'cima' ? 'Quem fica com as vagas' : 'Quem cai';
   // quando o saldo não basta (gols pró, cartões...), a resposta depende do placar exato: vira nota
   const notas = [];
-  const corpo = linhas.map(l => {
-    const r = [...l.respostas.keys()].sort();
-    if (r.length === 1) return [...colunas.map(c => celula(l, c)), r[0]];
-    notas.push(`(${notas.length + 1}) depende do placar exato. Exemplos:\n` +
-      r.map(x => `    ${x}: ${exemplo(sit, l.respostas.get(x))}`).join('\n'));
-    return [...colunas.map(c => celula(l, c)), `${r.join(' OU ')} (${notas.length})`];
+  const linhas = agrupadas.map(l => {
+    const respostas = [...l.respostas.keys()].sort();
+    let nota = null;
+    if (respostas.length > 1) {
+      nota = notas.length + 1;
+      notas.push({ numero: nota, exemplos: respostas.map(r => ({ resposta: r, placar: exemplo(sit, l.respostas.get(r)) })) });
+    }
+    const celulas = colunas.map(c => c.k < 0 ? { texto: '-', tipo: 'misto' }
+      : { texto: rotulo(doTime(l, c), limite), tipo: tipo(doTime(l, c)) });
+    return { celulas, respostas, nota };
   });
 
-  const atual = ordenar(sit.times.map(t => ({ ...t, saldo: t.golsPro - t.golsContra })), sit.confrontos ?? [])
-    .flat().map((t, i) => `${String(i + 1).padStart(2)}. ${t.nome.padEnd(14)} ${String(t.pontos).padStart(3)} pts  ` +
-      `${t.vitorias} V  saldo ${t.golsPro - t.golsContra}  ${t.golsPro} GP  ` +
-      `${t.vermelhos ?? '?'} verm.  ${t.amarelos ?? '?'} amar.`);
+  const atual = ordenar(sit.times.map(t => ({ ...t, saldo: t.golsPro - t.golsContra })), sit.confrontos ?? []).flat();
+
+  return {
+    titulo: sit.titulo ?? 'Última rodada',
+    lado: sit.lado ?? 'baixo',
+    vagas: sit.vagas,
+    quem: sit.lado === 'cima' ? 'Quem fica com as vagas' : 'Quem cai',
+    golsMaximos: sit.golsMaximos ?? 6,
+    combinacoes: porMargem.size,
+    atual, resumo: resumoTimes, colunas, linhas, notas,
+  };
+}
+
+function relatorio(sit) {
+  const d = montar(sit);
+  const atual = d.atual.map((t, i) => `${String(i + 1).padStart(2)}. ${t.nome.padEnd(14)} ${String(t.pontos).padStart(3)} pts  ` +
+    `${t.vitorias} V  saldo ${t.saldo}  ${t.golsPro} GP  ${t.vermelhos ?? '?'} verm.  ${t.amarelos ?? '?'} amar.`);
+  const corpo = d.linhas.map(l => [...l.celulas.map(c => c.texto),
+    l.nota ? `${l.respostas.join(' OU ')} (${l.nota})` : l.respostas[0]]);
+  const notas = d.notas.map(n => `(${n.numero}) depende do placar exato. Exemplos:\n` +
+    n.exemplos.map(e => `    ${e.resposta}: ${e.placar}`).join('\n'));
 
   return [
-    `=== ${sit.titulo ?? 'Última rodada'} ===`,
+    `=== ${d.titulo} ===`,
     '',
     'Situação antes da rodada (só os times da disputa):',
     ...atual,
     '',
-    `Vagas em disputa: ${sit.vagas} (${sit.lado === 'cima' ? 'de cima' : 'de baixo'})`,
-    `Placares testados: 0x0 até ${sit.golsMaximos ?? 6}x${sit.golsMaximos ?? 6} em cada jogo ` +
-      `(${porMargem.size} combinações de saldo, ${linhas.length} linhas depois de juntar as iguais)`,
+    `Vagas em disputa: ${d.vagas} (${d.lado === 'cima' ? 'de cima' : 'de baixo'})`,
+    `Placares testados: 0x0 até ${d.golsMaximos}x${d.golsMaximos} em cada jogo ` +
+      `(${d.combinacoes} combinações de saldo, ${d.linhas.length} linhas depois de juntar as iguais)`,
     '',
     'Resumo (pelo resultado de cada time):',
-    ...linhasResumo,
+    ...d.resumo.map(r => `  ${r.nome}: ${r.texto}`),
     '',
-    tabelaTexto([...colunas.map(c => c.titulo), quem], corpo),
+    tabelaTexto([...d.colunas.map(c => c.titulo), d.quem], corpo),
     ...(notas.length ? ['', ...notas] : []),
   ].join('\n');
 }
@@ -294,10 +326,52 @@ function exemplo(sit, escolha) {
   return sit.ultimaRodada.map((j, k) => `${j.mandante} ${escolha[k][0]}x${escolha[k][1]} ${j.visitante}`).join(', ');
 }
 
-if (require.main === module) {
-  const arquivo = process.argv[2] ?? 'situacao.json';
-  const sit = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
-  console.log(relatorio(sit));
+// Só um time: lista os resultados em que ele cai (ou fica com a vaga) e os em que escapa.
+function relatorioTime(sit, nome) {
+  if (!sit.times.some(t => t.nome === nome)) throw new Error(`Time "${nome}" não está em "times" do JSON.`);
+  const [pega, escapa] = sit.lado === 'cima' ? ['FICA COM A VAGA', 'FICA FORA'] : ['CAI', 'FICA'];
+  const classificar = res => res.certos.includes(nome) ? pega
+    : res.empate?.nomes.includes(nome) ? `${pega} OU ${escapa} (${res.empate.semCartoes ? 'cartões; faltam dados' : 'sorteio'})`
+    : escapa;
+  const d = montar(sit, classificar);
+
+  // cada linha vira "Time resultado · Time resultado", começando pelo próprio time
+  // (um jogo entre dois times da disputa aparece uma vez só)
+  const jogosVistos = new Set();
+  const ordemColunas = [...d.colunas.keys()]
+    .sort((a, b) => (d.colunas[b].nome === nome) - (d.colunas[a].nome === nome))
+    .filter(i => d.colunas[i].k < 0 || (!jogosVistos.has(d.colunas[i].k) && jogosVistos.add(d.colunas[i].k)));
+  const cenario = l => ordemColunas.filter(i => l.celulas[i].texto !== 'qualquer resultado')
+    .map(i => `${d.colunas[i].nome} ${l.celulas[i].texto}`).join(' · ');
+
+  const grupos = [
+    [pega, l => l.respostas.length === 1 && l.respostas[0] === pega],
+    [escapa, l => l.respostas.length === 1 && l.respostas[0] === escapa],
+    ['DEPENDE DO PLACAR EXATO OU DO DESEMPATE', l => l.respostas.length > 1 || ![pega, escapa].includes(l.respostas[0])],
+  ];
+  const saida = [`=== ${nome}: quando ${pega.toLowerCase()} e quando ${escapa.toLowerCase()} ===`, ''];
+  saida.push('Resumo: ' + d.resumo.find(r => r.nome === nome).texto, '');
+  for (const [titulo, filtro] of grupos) {
+    const ls = d.linhas.filter(filtro);
+    if (!ls.length) continue;
+    saida.push(`${titulo} (${ls.length}):`);
+    for (const l of ls) {
+      let extra = '';
+      if (l.nota) extra = '\n      ex.: ' + d.notas[l.nota - 1].exemplos.map(e => `${e.resposta} com ${e.placar}`).join('\n      ex.: ');
+      else if (l.respostas[0] !== pega && l.respostas[0] !== escapa) extra = `  → ${l.respostas[0]}`;
+      saida.push(`  - ${cenario(l) || 'qualquer resultado'}${extra}`);
+    }
+    saida.push('');
+  }
+  return saida.join('\n').trimEnd();
 }
 
-module.exports = { ordenar, quemFica, textoResposta, confrontoDireto, rotulo, simular, relatorio };
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const iTime = args.indexOf('--time');
+  const time = iTime >= 0 ? args.splice(iTime, 2)[1] : null;
+  const sit = JSON.parse(fs.readFileSync(args[0] ?? 'situacao.json', 'utf8'));
+  console.log(time ? relatorioTime(sit, time) : relatorio(sit));
+}
+
+module.exports = { ordenar, quemFica, textoResposta, confrontoDireto, rotulo, simular, montar, relatorio, relatorioTime };
