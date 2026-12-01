@@ -1,7 +1,7 @@
 // Testes dos critérios de desempate. Rodar: node --test teste.js
 const test = require('node:test');
 const assert = require('node:assert');
-const { ordenar, quemFica, rotulo } = require('./ultima-rodada');
+const { ordenar, quemFica, textoResposta, rotulo } = require('./ultima-rodada');
 
 const time = (nome, extra = {}) => ({
   nome, pontos: 40, vitorias: 10, saldo: 0, golsPro: 40, vermelhos: 2, amarelos: 80, ...extra,
@@ -41,8 +41,14 @@ test('vermelhos antes de amarelos', () => {
 test('empate em tudo vai para o sorteio', () => {
   const niveis = ordenar([time('A', { pontos: 50 }), time('B'), time('C')], []);
   assert.deepStrictEqual(nomes(niveis), ['A', 'B/C']);
-  assert.strictEqual(quemFica(niveis, 1, 'baixo'), 'um entre B e C (sorteio)');
-  assert.strictEqual(quemFica(niveis, 2, 'baixo'), 'B e C');
+  assert.strictEqual(textoResposta(quemFica(niveis, 1, 'baixo')), 'um entre B e C (sorteio)');
+  assert.strictEqual(textoResposta(quemFica(niveis, 2, 'baixo')), 'B e C');
+});
+
+test('sem cartões no JSON, avisa em vez de sortear', () => {
+  const sem = n => ({ ...time(n), vermelhos: undefined, amarelos: undefined });
+  const niveis = ordenar([sem('A'), sem('B'), sem('C')], []);
+  assert.strictEqual(textoResposta(quemFica(niveis, 1, 'baixo')), 'um entre A, B e C (cartões decidem; faltam dados)');
 });
 
 test('rótulos dos resultados', () => {

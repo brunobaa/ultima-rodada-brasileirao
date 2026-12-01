@@ -1,23 +1,42 @@
 {
-  "titulo": "Quem vai pra Série B? (EXEMPLO: números inventados)",
+  "titulo": "Brasileirão 2026: quem vai pra Série B? (após a 37ª rodada)",
+  "fonte": "Tabela e confrontos da Wikipédia (atualizada até 29/11/2026). Remo e Chapecoense já caíram; Vitória (44 pts, 12 V) já está salvo. Cartões não encontrados.",
   "vagas": 2,
   "lado": "baixo",
   "golsMaximos": 6,
   "limiteSaldo": 5,
   "times": [
-    { "nome": "Mirassol",      "pontos": 42, "vitorias": 11, "golsPro": 44, "golsContra": 48, "vermelhos": 3, "amarelos": 95 },
-    { "nome": "Botafogo",      "pontos": 41, "vitorias": 11, "golsPro": 40, "golsContra": 45, "vermelhos": 4, "amarelos": 88 },
-    { "nome": "Internacional", "pontos": 40, "vitorias": 10, "golsPro": 42, "golsContra": 46, "vermelhos": 2, "amarelos": 90 },
-    { "nome": "Grêmio",        "pontos": 39, "vitorias": 10, "golsPro": 41, "golsContra": 47, "vermelhos": 3, "amarelos": 96 }
+    { "nome": "Mirassol",      "pontos": 44, "vitorias": 11, "golsPro": 42, "golsContra": 49 },
+    { "nome": "Botafogo",      "pontos": 43, "vitorias": 11, "golsPro": 48, "golsContra": 60 },
+    { "nome": "Internacional", "pontos": 41, "vitorias": 10, "golsPro": 42, "golsContra": 49 },
+    { "nome": "Grêmio",        "pontos": 41, "vitorias": 10, "golsPro": 41, "golsContra": 50 },
+    { "nome": "Corinthians",   "pontos": 44, "vitorias": 11, "golsPro": 44, "golsContra": 44 }
   ],
   "confrontos": [
+    { "mandante": "Mirassol",      "visitante": "Botafogo",      "placar": [2, 0] },
+    { "mandante": "Botafogo",      "visitante": "Mirassol",      "placar": [3, 2] },
+    { "mandante": "Mirassol",      "visitante": "Corinthians",   "placar": [2, 1] },
+    { "mandante": "Corinthians",   "visitante": "Mirassol",      "placar": [2, 0] },
+    { "mandante": "Mirassol",      "visitante": "Internacional", "placar": [2, 0] },
+    { "mandante": "Internacional", "visitante": "Mirassol",      "placar": [1, 2] },
     { "mandante": "Mirassol",      "visitante": "Grêmio",        "placar": [2, 1] },
-    { "mandante": "Botafogo",      "visitante": "Internacional", "placar": [1, 1] },
-    { "mandante": "Internacional", "visitante": "Botafogo",      "placar": [2, 0] }
+    { "mandante": "Botafogo",      "visitante": "Corinthians",   "placar": [3, 1] },
+    { "mandante": "Corinthians",   "visitante": "Botafogo",      "placar": [4, 0] },
+    { "mandante": "Botafogo",      "visitante": "Internacional", "placar": [2, 2] },
+    { "mandante": "Internacional", "visitante": "Botafogo",      "placar": [3, 0] },
+    { "mandante": "Botafogo",      "visitante": "Grêmio",        "placar": [3, 2] },
+    { "mandante": "Grêmio",        "visitante": "Botafogo",      "placar": [5, 3] },
+    { "mandante": "Corinthians",   "visitante": "Internacional", "placar": [0, 1] },
+    { "mandante": "Internacional", "visitante": "Corinthians",   "placar": [2, 1] },
+    { "mandante": "Corinthians",   "visitante": "Grêmio",        "placar": [3, 1] },
+    { "mandante": "Grêmio",        "visitante": "Corinthians",   "placar": [1, 3] },
+    { "mandante": "Internacional", "visitante": "Grêmio",        "placar": [0, 0] },
+    { "mandante": "Grêmio",        "visitante": "Internacional", "placar": [1, 1] }
   ],
   "ultimaRodada": [
     { "mandante": "Grêmio",   "visitante": "Mirassol" },
     { "mandante": "Santos",   "visitante": "Botafogo" },
-    { "mandante": "Cruzeiro", "visitante": "Internacional" }
+    { "mandante": "Cruzeiro", "visitante": "Internacional" },
+    { "mandante": "Remo",     "visitante": "Corinthians" }
   ]
 }

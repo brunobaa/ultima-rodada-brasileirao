@@ -35,7 +35,13 @@ Os cartões usados são os de antes da rodada (não dá para prever os da últim
 
 ## O arquivo `situacao.json`
 
-O que vem no repositório é só um **exemplo com números inventados**. Troque pelos números reais:
+O que vem no repositório é a situação **real do Brasileirão 2026 antes da 38ª rodada** (Mirassol,
+Botafogo, Internacional, Grêmio e Corinthians brigando contra as duas últimas vagas do Z4).
+Os cartões não foram encontrados: sem eles, quando um empate chega nesse critério, o programa
+avisa "cartões decidem; faltam dados" em vez de sortear. O relatório começa com um resumo
+por time (com quais resultados ele escapa ou cai com certeza) e depois mostra a tabela completa.
+
+Formato:
 
 ```json
 {
