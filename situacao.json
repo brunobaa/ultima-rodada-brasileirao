@@ -1,0 +1,23 @@
+{
+  "titulo": "Quem vai pra Série B? (EXEMPLO: números inventados)",
+  "vagas": 2,
+  "lado": "baixo",
+  "golsMaximos": 6,
+  "limiteSaldo": 5,
+  "times": [
+    { "nome": "Mirassol",      "pontos": 42, "vitorias": 11, "golsPro": 44, "golsContra": 48, "vermelhos": 3, "amarelos": 95 },
+    { "nome": "Botafogo",      "pontos": 41, "vitorias": 11, "golsPro": 40, "golsContra": 45, "vermelhos": 4, "amarelos": 88 },
+    { "nome": "Internacional", "pontos": 40, "vitorias": 10, "golsPro": 42, "golsContra": 46, "vermelhos": 2, "amarelos": 90 },
+    { "nome": "Grêmio",        "pontos": 39, "vitorias": 10, "golsPro": 41, "golsContra": 47, "vermelhos": 3, "amarelos": 96 }
+  ],
+  "confrontos": [
+    { "mandante": "Mirassol",      "visitante": "Grêmio",        "placar": [2, 1] },
+    { "mandante": "Botafogo",      "visitante": "Internacional", "placar": [1, 1] },
+    { "mandante": "Internacional", "visitante": "Botafogo",      "placar": [2, 0] }
+  ],
+  "ultimaRodada": [
+    { "mandante": "Grêmio",   "visitante": "Mirassol" },
+    { "mandante": "Santos",   "visitante": "Botafogo" },
+    { "mandante": "Cruzeiro", "visitante": "Internacional" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "ultima-rodada",
+  "version": "1.0.0",
+  "description": "Calcula todas as possibilidades da última rodada do Brasileirão",
+  "main": "ultima-rodada.js",
+  "scripts": {
+    "start": "node ultima-rodada.js",
+    "test": "node --test teste.js"
+  },
+  "license": "MIT"
+}
