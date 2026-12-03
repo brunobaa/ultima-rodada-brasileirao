@@ -110,7 +110,8 @@ function simular(sit, classificar = textoResposta) {
 
   (function percorrer(i) {
     if (i < rodada.length) {
-      for (const p of placares) { escolha[i] = p; percorrer(i + 1); }
+      // jogo com "placar" no JSON (ou --placar) fica fixo; os outros testam todos os placares
+      for (const p of rodada[i].placar ? [rodada[i].placar] : placares) { escolha[i] = p; percorrer(i + 1); }
       return;
     }
     const tabela = new Map(sit.times.map(t => [t.nome, {
@@ -370,7 +371,17 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const iTime = args.indexOf('--time');
   const time = iTime >= 0 ? args.splice(iTime, 2)[1] : null;
+  // --placar "Cruzeiro 1x2 Internacional" (pode repetir): fixa o resultado de um jogo
+  const fixos = [];
+  for (let i; (i = args.indexOf('--placar')) >= 0;) fixos.push(args.splice(i, 2)[1]);
   const sit = JSON.parse(fs.readFileSync(args[0] ?? 'situacao.json', 'utf8'));
+  for (const f of fixos) {
+    const m = /^(.+?)\s+(\d+)\s*x\s*(\d+)\s+(.+)$/i.exec(f.trim());
+    const jogo = m && sit.ultimaRodada.find(j => j.mandante === m[1] && j.visitante === m[4]);
+    if (!jogo) throw new Error(`Placar "${f}" não bate com nenhum jogo (use "Mandante 1x2 Visitante").`);
+    jogo.placar = [Number(m[2]), Number(m[3])];
+  }
+  if (fixos.length) console.log(`Placares fixos: ${fixos.join(', ')}\n`);
   console.log(time ? relatorioTime(sit, time) : relatorio(sit));
 }
 

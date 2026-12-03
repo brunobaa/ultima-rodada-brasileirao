@@ -9,6 +9,7 @@ Calcula **todas as possibilidades** da última rodada e mostra quem fica com as 
 node ultima-rodada.js                         # relatório em texto (usa situacao.json)
 node ultima-rodada.js outro.json              # usa outro arquivo
 node ultima-rodada.js --time Internacional    # só um time: quando ele cai e quando fica
+node ultima-rodada.js --placar "Cruzeiro 1x2 Internacional"   # fixa um placar e testa só o resto
 npm install && node imagem.js                 # gera a imagem quem-cai.png
 node --test teste.js                          # testes dos desempates
 ```
